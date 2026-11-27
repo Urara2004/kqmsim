@@ -61,7 +61,7 @@ func (c *char) onExitField() {
 }
 
 func (c *char) Skill(p map[string]int) (action.Info, error) {
-	if c.StatusIsActive(skillKey) {
+	if c.StatusIsActive(skillKey) && c.joy >= 100 {
 		return c.skillPierce(), nil
 	}
 	c.willToWin = 0
@@ -182,6 +182,7 @@ func (c *char) skillPierce() action.Info {
 
 	c.QueueCharTask(func() {
 		snapshot = c.Snapshot(&ai)
+		joy := c.consumeJoy()
 		will := c.consumeWill()
 		ai.Mult *= (1 + will*0.004)
 		c.hexereiOnSkillBurst(will)
@@ -200,6 +201,23 @@ func (c *char) skillPierce() action.Info {
 		CanQueueAfter:   skillPierceFrames[action.ActionDash], // earliest cancel
 		State:           action.SkillState,
 	}
+}
+
+func (c *char) consumeJoy() float64 {
+	if c.StatusIsActive(skillKey) && c.skillsUsed < c.maxSkillsUsed {
+		joy := c.joy
+		if c.Core.Flags.LogDebug {
+			c.Core.Log.NewEventBuildMsg(glog.LogCharacterEvent, c.Index(), "Joy Consumed").
+				Write("amt", joy)
+		}
+
+		c.skillsUsed = c.skillsUsed + 1
+		c.joy = 0
+
+		return joy
+	}
+	c.joy = 0
+	return 0
 }
 
 func (c *char) consumeWill() float64 {
