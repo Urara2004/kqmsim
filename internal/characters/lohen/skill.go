@@ -211,7 +211,7 @@ func (c *char) consumeJoy() {
 				Write("amt", joy)
 		}
 
-		c.skillsUsed = c.skillsUsed + 1
+		c.skillsUsed += 1
 		c.joy = 0
 	}
 	c.joy = 0
