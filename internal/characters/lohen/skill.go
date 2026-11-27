@@ -182,7 +182,7 @@ func (c *char) skillPierce() action.Info {
 
 	c.QueueCharTask(func() {
 		snapshot = c.Snapshot(&ai)
-		joy := c.consumeJoy()
+		c.consumeJoy()
 		will := c.consumeWill()
 		ai.Mult *= (1 + will*0.004)
 		c.hexereiOnSkillBurst(will)
@@ -203,7 +203,7 @@ func (c *char) skillPierce() action.Info {
 	}
 }
 
-func (c *char) consumeJoy() float64 {
+func (c *char) consumeJoy() {
 	if c.StatusIsActive(skillKey) && c.skillsUsed < c.maxSkillsUsed {
 		joy := c.joy
 		if c.Core.Flags.LogDebug {
@@ -213,11 +213,8 @@ func (c *char) consumeJoy() float64 {
 
 		c.skillsUsed = c.skillsUsed + 1
 		c.joy = 0
-
-		return joy
 	}
 	c.joy = 0
-	return 0
 }
 
 func (c *char) consumeWill() float64 {
