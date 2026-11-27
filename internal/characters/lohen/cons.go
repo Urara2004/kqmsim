@@ -130,7 +130,7 @@ func (c *char) c6ExtendOnSkill() {
 		return
 	}
 	c.ExtendStatus(skillKey, 1.25*60)
-	c.maxSkillsUsed += 1
+	c.maxSkillsUsed += 2
 }
 
 func (c *char) c6OnSkillBurst(amt float64, snap *info.Snapshot) {
